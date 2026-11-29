@@ -117,7 +117,7 @@ function choose(id) {
   lastFeedback = null;
   theme = id;
   cardGroupNumber = 0;
-  unlockedNotice = null;
+  completedReadingNotice = null;
   index = 0;
   answered = false;
   revealed = false;
@@ -159,7 +159,7 @@ function wordId(w) {
 }
 function tally(correct, w) {
   const group = readingByWord.get(wordId(w));
-  const wasUnlocked = readingUnlocked(group);
+  const wasComplete = readingGroupComplete(group);
   recordSkill(currentPage, wordId(w), correct);
   saved.attempts++;
   if (correct) {
@@ -168,9 +168,9 @@ function tally(correct, w) {
   } else {
     saved.wrong = unique([...saved.wrong, wordId(w)]);
   }
-  const newlyUnlocked = checkReadingUnlock(group, wasUnlocked);
+  const completedGroup = checkReadingCompletion(group, wasComplete);
   persist();
-  return newlyUnlocked;
+  return completedGroup;
 }
 function categories() {
   return (
@@ -792,7 +792,7 @@ function render() {
   if ($("#card-group"))
     $("#card-group").onchange = (event) => {
       cardGroupNumber = Number(event.target.value);
-      unlockedNotice = null;
+      completedReadingNotice = null;
       index = 0;
       revealed = false;
       render();
@@ -839,11 +839,11 @@ function render() {
         right = guess === w.word.toLowerCase();
       answered = true;
       lastFeedback = { kind: "word", right, w, guess };
-      const newlyUnlocked = tally(right, w);
+      const completedGroup = tally(right, w);
       renderFeedback();
       $("#guess").disabled = true;
       $("#answer button").disabled = true;
-      if (newlyUnlocked) {
+      if (completedGroup) {
         updateReadingNotice();
         $(".reading-notice [data-read]").focus();
       }
@@ -877,7 +877,7 @@ function render() {
         )
       ) {
         saved = { mastered: [], wrong: [], correct: 0, attempts: 0 };
-        unlockedNotice = null;
+        completedReadingNotice = null;
         persist();
         render();
       }
@@ -888,7 +888,7 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   lastFeedback = null;
   openReading = readingById.get(b.dataset.read) || null;
-  unlockedNotice = null;
+  completedReadingNotice = null;
   currentPage = openReading ? "reading" : b.dataset.page || b.dataset.go;
   const group = readingById.get(b.dataset.groupStart);
   theme = group?.category.id || b.dataset.theme || theme;

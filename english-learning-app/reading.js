@@ -19,7 +19,7 @@ const readingByWord = new Map(readingGroups.flatMap((group) =>
 
 let cardGroupNumber = 0;
 let openReading = null;
-let unlockedNotice = null;
+let completedReadingNotice = null;
 
 function coveredWords() {
   const covered = new Set([...saved.mastered, ...saved.wrong, ...(saved.covered || [])]);
@@ -38,13 +38,13 @@ function readingCoverage(group) {
   ).length;
 }
 
-function readingUnlocked(group) {
+function readingGroupComplete(group) {
   return readingCoverage(group) === READING_GROUP_SIZE;
 }
 
-function checkReadingUnlock(group, wasUnlocked) {
-  if (wasUnlocked || !readingUnlocked(group)) return false;
-  unlockedNotice = group.id;
+function checkReadingCompletion(group, wasComplete) {
+  if (wasComplete || !readingGroupComplete(group)) return false;
+  completedReadingNotice = group.id;
   return true;
 }
 
@@ -75,12 +75,12 @@ function cardGroupControls() {
 }
 
 function readingNotice() {
-  if (!unlockedNotice) return "";
+  if (!completedReadingNotice) return "";
   return `<section class="panel reading-notice">
     <h2 role="status">${tr("可以去阅读这篇短文了", "Your reading is ready")}</h2>
-    <p>${esc(tr(...readingById.get(unlockedNotice).title))}</p>
+    <p>${esc(tr(...readingById.get(completedReadingNotice).title))}</p>
     <div class="controls">
-      <button class="btn" data-read="${unlockedNotice}">${tr("开始阅读", "Start reading")}</button>
+      <button class="btn" data-read="${completedReadingNotice}">${tr("开始阅读", "Start reading")}</button>
       <button id="reading-later">${tr("稍后再读", "Read later")}</button>
     </div>
   </section>`;
@@ -89,7 +89,7 @@ function readingNotice() {
 function updateReadingNotice() {
   $("#reading-notice").innerHTML = readingNotice();
   $("#reading-later")?.addEventListener("click", () => {
-    unlockedNotice = null;
+    completedReadingNotice = null;
     updateReadingNotice();
     $("#next")?.focus();
   });
@@ -98,7 +98,7 @@ function updateReadingNotice() {
 function completeCard(action) {
   const group = cardGroup();
   const id = wordId({ ...group.words[index], theme });
-  const wasUnlocked = readingUnlocked(group);
+  const wasComplete = readingGroupComplete(group);
   saved.covered = unique([...(saved.covered || []), id]);
   if (action === "master") {
     saved.mastered = unique([...saved.mastered, id]);
@@ -108,10 +108,10 @@ function completeCard(action) {
     saved.mastered = saved.mastered.filter((word) => word !== id);
     saved.wrong = unique([...saved.wrong, id]);
   }
-  const newlyUnlocked = checkReadingUnlock(group, wasUnlocked);
+  const completedGroup = checkReadingCompletion(group, wasComplete);
   persist();
   next();
-  $(newlyUnlocked ? ".reading-notice [data-read]" : "#" + action)?.focus();
+  $(completedGroup ? ".reading-notice [data-read]" : "#" + action)?.focus();
 }
 
 function readingStars(score, total) {
@@ -127,30 +127,36 @@ function readingScore(score, total) {
   )}</span>`;
 }
 
+function readingProgress(coverage) {
+  return tr(
+    `已完成 ${coverage} / ${READING_GROUP_SIZE} 个词`,
+    `${coverage} / ${READING_GROUP_SIZE} words completed`,
+  );
+}
+
 function readingIndex() {
   return `<h1 tabindex="-1">${tr("阅读复习", "Reading review")}</h1>
     <p class="lead">${tr(
-      "标记已掌握、稍后复习或跳过，也可以通过拼写和听写提交答案。学完每组 40 个词后，即可阅读短文并做练习。",
-      "Mark cards as learned, review later, or skip. Submitting a spelling or dictation answer also counts. Cover all 40 words to unlock the passage and its quiz.",
+      "短文和练习随时可做。标记词汇卡片或提交拼写、听写答案，都会更新对应小组的词汇进度。",
+      "Open any passage and quiz at any time. Marking a flashcard or submitting a spelling or dictation answer updates the group’s vocabulary progress.",
     )}</p>
     <div class="grid reading-grid">${readingGroups.map((group) => {
       const coverage = readingCoverage(group);
-      const unlocked = coverage === READING_GROUP_SIZE;
+      const complete = coverage === READING_GROUP_SIZE;
       const record = saved.reading?.[group.id];
       const total = group.choices.length + group.blanks.length;
       return `<section class="panel reading-group" data-group="${group.id}">
         <p class="muted">${esc(groupLabel(group))}</p>
         <h2>${esc(tr(...group.title))}</h2>
-        <p class="reading-status"><strong>${coverage} / ${READING_GROUP_SIZE}</strong> <span>${unlocked
-          ? tr("已解锁", "Unlocked") : tr("未解锁", "Locked")}</span></p>
+        <p><strong>${readingProgress(coverage)}</strong></p>
         <progress max="${READING_GROUP_SIZE}" value="${coverage}"
           aria-label="${esc(groupLabel(group))}"></progress>
         ${record?.best !== undefined
           ? `<p>${tr("最佳成绩", "Best score")} ${readingScore(record.best, total)}</p>`
           : ""}
-        <div class="controls">${unlocked
-          ? `<button class="btn" data-read="${group.id}">${tr("开始阅读", "Start reading")}</button>`
-          : `<button data-go="cards" data-group-start="${group.id}">${tr("学习本组词汇", "Study this group")}</button>`}
+        <div class="controls">
+          <button class="btn" data-read="${group.id}">${tr("开始阅读", "Start reading")}</button>
+          ${complete ? "" : `<button data-go="cards" data-group-start="${group.id}">${tr("学习本组词汇", "Study this group")}</button>`}
         </div>
       </section>`;
     }).join("")}</div>`;
@@ -213,7 +219,7 @@ function quizField(question, i, answers, submitted) {
 }
 
 function reading() {
-  if (!openReading || !readingUnlocked(openReading)) return readingIndex();
+  if (!openReading) return readingIndex();
   const group = openReading;
   const record = saved.reading?.[group.id] || {};
   const submitted = record.latest !== undefined;
@@ -221,6 +227,7 @@ function reading() {
   return `<button data-page="reading">${tr("返回阅读列表", "Back to readings")}</button>
     <p class="muted">${esc(groupLabel(group))}</p>
     <h1 tabindex="-1">${esc(tr(...group.title))}</h1>
+    <p class="muted">${readingProgress(readingCoverage(group))}</p>
     <p class="lead">${tr("点击高亮词汇查看中文释义与词性。", "Select a highlighted word for its Chinese meaning and part of speech.")}</p>
     <article lang="en" class="panel reading-passage">${passageHtml(group)}</article>
     <form id="reading-quiz" class="panel">

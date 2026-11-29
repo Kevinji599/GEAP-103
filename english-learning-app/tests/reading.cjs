@@ -82,7 +82,18 @@ const { chromium } = require("playwright");
     await page.reload();
     await goReading();
     assert.equal(await page.locator(".reading-group").count(), 11);
-    assert.match(await dailyGroup.innerText(), /38 \/ 40.*未解锁/);
+    assert.match(await dailyGroup.innerText(), /已完成 38 \/ 40 个词/);
+    assert.equal(await page.locator(".reading-group [data-read]:enabled").count(), 11);
+    const zeroGroup = page.locator('[data-group="medical-2"]');
+    assert.match(await zeroGroup.innerText(), /已完成 0 \/ 40 个词/);
+    await zeroGroup.locator("[data-read]").click();
+    assert.equal(await page.locator(".reading-word").count(), 40);
+    assert.ok(await page.locator('#reading-quiz button[type="submit"]').isEnabled());
+    await goReading();
+    await openDaily();
+    assert.match(await page.locator("main").innerText(), /已完成 38 \/ 40 个词/);
+    assert.ok(await page.locator('#reading-quiz button[type="submit"]').isEnabled());
+    await goReading();
     assert.deepEqual(await readSaved(), baseline);
 
     await page.click('[data-group="medical-2"] [data-group-start]');
@@ -116,7 +127,8 @@ const { chromium } = require("playwright");
     await page.click("#reading-later");
     assert.equal(await page.locator(".reading-notice").count(), 0);
     await goReading();
-    assert.match(await dailyGroup.innerText(), /40 \/ 40.*Unlocked/);
+    assert.match(await dailyGroup.innerText(), /40 \/ 40 words completed/);
+    assert.doesNotMatch(await dailyGroup.innerText(), /\b(?:Locked|Unlocked)\b/);
     await openDaily();
     assert.equal(await page.locator(".reading-word").count(), 40);
     await page.getByRole("button", { name: "breakfast", exact: true }).click();
@@ -224,10 +236,6 @@ const { chromium } = require("playwright");
     assert.ok(!stored.mastered.includes("industrial:pump"));
 
     // Every passage renders and every authored answer can be selected or entered.
-    await page.evaluate(() => {
-      saved.mastered = words.map(wordId);
-      persist();
-    });
     for (const id of groups) {
       await goReading();
       await page.click(`[data-group="${id}"] [data-read]`);
@@ -243,7 +251,7 @@ const { chromium } = require("playwright");
       assert.match(await page.locator("#reading-result").innerText(), /6 \/ 6 3 星/);
     }
     assert.deepEqual(errors, []);
-    console.log("PASS: legacy coverage, group navigation, next/skip/master, unlock prompt, glosses, draft and result persistence, retries, stars, assessment isolation, bilingual and mobile layouts.");
+    console.log("PASS: legacy coverage, group navigation, next/skip/master, open access at zero and partial coverage, completion prompt, glosses, draft and result persistence, retries, stars, assessment isolation, bilingual and mobile layouts.");
   } finally {
     await browser.close();
   }

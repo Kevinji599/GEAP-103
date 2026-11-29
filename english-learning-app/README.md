@@ -134,11 +134,11 @@ On flashcards, **剑桥发音📢 / Cambridge 📢** appears immediately below t
 
 ## Reading review
 
-Each category is divided in its original order into groups of 40, with two groups each for Healthcare and Industry. The expanded Kitchen and Technology categories each have one group. Reading Review shows the 11 passages and progress toward unlocking each one.
+Each category is divided in its original order into groups of 40, with two groups each for Healthcare and Industry. The expanded Kitchen and Technology categories each have one group. Reading Review shows the 11 passages and each group’s vocabulary count. All passages and quizzes are available from the start.
 
-Mark a flashcard **Mark as learned**, **Review later**, or **Skip** to count it toward the group's coverage. **Next card** only moves to another card. A skip leaves mastery and mistakes as they were. Existing mastered words, mistakes and per-word spelling or dictation answers count toward coverage, as do new spelling and dictation submissions. Old aggregate scores have no word IDs to use for unlocking.
+Mark a flashcard **Mark as learned**, **Review later**, or **Skip** to count it toward the group's coverage. **Next card** only moves to another card. A skip leaves mastery and mistakes as they were. Existing mastered words, mistakes and per-word spelling or dictation answers count toward coverage, as do new spelling and dictation submissions. Old aggregate scores have no word IDs to count toward coverage.
 
-After all 40 words are covered, a prompt offers **Start reading** or **Read later**. Each passage highlights its target vocabulary. Select a highlight to see its Chinese meaning and part of speech. Each quiz has three multiple-choice questions and three fill-in questions, worth one point each. Fill-in answers ignore case and extra whitespace. Scores below half earn one star, scores from half up to full credit earn two, and full credit earns three. Each submission shows the correct answers and explanations in both languages.
+When all 40 words in a group have been covered, a progress reminder offers **Start reading** or **Read later**. Each passage highlights its target vocabulary. Select a highlight to see its Chinese meaning and part of speech. Each quiz has three multiple-choice questions and three fill-in questions, worth one point each. Fill-in answers ignore case and extra whitespace. Scores below half earn one star, scores from half up to full credit earn two, and full credit earns three. Each submission shows the correct answers and explanations in both languages.
 
 Draft answers, completion and best scores are saved in the same browser. Open the same passage after a reload to continue. **Try again** clears the current answers while keeping the best result. Reading scores are independent of the spelling, dictation and grammar practice rating. **Clear local progress** clears the reading records as well.
 

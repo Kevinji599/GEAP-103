@@ -665,7 +665,6 @@ button:disabled {
 .reading-explanation p {
   margin-block: 0.25rem;
 }
-.reading-status span,
 .reading-rating,
 .reading-correct-answer {
   margin-inline-start: 0.45em;
